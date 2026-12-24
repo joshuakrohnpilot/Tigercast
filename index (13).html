@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a111b">
+<title>Tiger Mountain · Paragliding weather</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0a111b;--panel:#111d2c;--line:#243346;--text:#f3f7fc;--soft:#a6b7cd;--accent:#58e2cb;--sky:#8abffb;--warm:#ffc379;--bad:#ff9583}
+body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,a,select{font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+button,select{border:0;background:none;padding:0}
+button:hover,a:hover,summary:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{display:block;flex:none}
+.wrap{width:min(1160px,94%);margin:auto}
+header{border-bottom:1px solid var(--line);background:#0d1622}
+.line,.brand,.right,.picker button,nav,nav a,.wind,.pill,.legend{display:flex;align-items:center}
+.line{height:68px;gap:28px}
+.brand{font-size:1.42rem;letter-spacing:-.95px;font-weight:760;gap:8px}
+.picker{position:relative}
+.picker button,.right button,.pill{font-weight:550;font-size:.89rem;gap:9px;padding:8px 12px;border-radius:9px;background:#152233;border:1px solid #2b3a4d;min-height:38px}
+.picker button svg:first-child{color:var(--accent)}
+#choices{z-index:30;position:absolute;top:46px;left:0;min-width:248px;background:#142133;box-shadow:0 14px 32px #02070dcc;border:1px solid #324259;padding:6px;border-radius:12px}
+#choices[hidden]{display:none}
+#choices a{display:block;padding:11px 14px;border-radius:8px;font-weight:600}
+#choices a.active,#choices a:hover{background:#1b3542;color:var(--accent)}
+#choices small{display:block;font-weight:400;color:var(--soft)}
+.right{margin-left:auto;gap:10px}
+#stamp{font-size:.85rem;color:var(--soft);margin-right:4px}
+.hero{position:relative;overflow:hidden;border-radius:12px;margin-top:12px;min-height:162px;display:flex;align-items:center;
+ background:radial-gradient(120% 140% at 85% 10%,#2a5a6e 0,#1a3a55 35%,#102137 70%)}
+.hero svg.ridge{position:absolute;right:0;bottom:0;width:74%;height:100%;z-index:0}
+.hero:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#102137 26%,#102137a8 38%,transparent 60%);z-index:1}
+.title{position:relative;z-index:2;padding:22px 3.2%;text-shadow:0 1px 6px #091e37}
+.kicker{font-size:.8rem;letter-spacing:1.6px;font-weight:650;color:var(--accent)}
+h1{margin:6px 0 12px;font-size:2.4rem;letter-spacing:-1.3px;line-height:1.05}
+#meta{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.92rem;color:#dbe7f5}
+#meta span+span{border-left:1px solid #ffffff48;padding-left:14px}
+nav{gap:34px;margin:6px 0 20px;border-bottom:1px solid var(--line)}
+nav a{gap:8px;font-weight:600;font-size:.97rem;color:var(--soft);padding:16px 4px;position:relative}
+nav a.active{color:var(--accent)}
+nav a.active:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:18px;overflow:hidden}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;flex-wrap:wrap}
+.bar h2{margin:0;font-size:1.15rem;display:flex;align-items:center;gap:9px}
+.bar h2 svg{color:var(--accent)}
+.muted{color:var(--soft);font-size:.88rem}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:780px}
+th,td{padding:12px 8px;text-align:center;border-top:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+th:first-child,td:first-child{text-align:left;padding-left:22px;color:var(--soft);font-weight:500;position:sticky;left:0;background:var(--panel);min-width:150px;z-index:1}
+th strong{display:block;font-size:1.02rem}
+th small{display:block;font-weight:400;color:var(--soft);font-size:.8rem}
+tr:first-child>:nth-child(2) strong{color:var(--accent)}
+.temp{font-size:1.16rem;font-weight:650}
+.temp .lo{color:var(--soft);font-weight:500;margin-left:7px}
+.rain{color:#89bef7;font-size:.95rem}
+.wind{gap:6px;justify-content:center;font-weight:640;min-width:84px;flex-wrap:wrap}
+.wind small{font-size:.81rem;min-width:24px;text-align:left}
+.wind b{min-width:18px;text-align:right}
+.wind svg{color:var(--accent)}
+.wind.med svg{color:var(--warm)}
+.wind.strong svg{color:var(--bad)}
+.gust{display:block;width:100%;text-align:center;font-weight:400;font-size:.76rem;color:var(--soft)}
+.chip{display:inline-block;padding:4px 11px;border-radius:99px;font-weight:650;font-size:.83rem}
+.go{background:#14515e;color:#9ff2e2}.mar{background:#655126;color:#ffd99a}.no{background:#713d3b;color:#ffc0b5}.na{background:#263e5c;color:var(--soft)}
+.legend{gap:16px;flex-wrap:wrap;padding:14px 22px;border-top:1px solid var(--line);font-size:.84rem;color:var(--soft)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.alert{margin:0 0 18px;padding:14px 18px;border-radius:12px;background:#713d3b;border:1px solid #a3574f;color:#ffe3dd}
+.alert[hidden]{display:none}
+.pad{padding:0 22px 20px}
+.pad pre{white-space:pre-wrap;font:.88rem/1.55 ui-monospace,Menlo,monospace;color:#d3deec;margin:0;max-height:560px;overflow:auto}
+.pad ul{margin:0;padding-left:20px}.pad li{margin:7px 0}
+.pad a,.src a,footer a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.src{padding:0 22px 18px;color:var(--soft);font-size:.86rem}
+#err{color:var(--bad);padding:0 22px}
+.tab[hidden]{display:none}
+.days{padding:0 22px 16px;gap:8px;flex-wrap:wrap}
+.days button{white-space:nowrap;padding:8px 15px;border-radius:8px;color:var(--soft);background:#19283a;font-weight:600;font-size:.9rem;border:1px solid #2b3a4d}
+.days button.active{background:#1a3b43;color:var(--accent)}
+.sw{display:flex;gap:8px;flex-wrap:wrap;padding:0 22px 14px}
+.sw button{padding:8px 13px;border-radius:8px;background:#19283a;border:1px solid #2b3a4d;color:var(--soft);font-weight:600;font-size:.86rem}
+.sw button[aria-pressed="true"]{background:#1a3b43;color:var(--accent)}
+tbody tr:hover td{background:#152233}
+.hourly td,.hourly th{min-width:92px}
+.rows{display:block}
+.rows .r{display:grid;grid-template-columns:110px 1fr 90px 90px 130px;gap:10px;padding:11px 22px;border-top:1px solid var(--line);align-items:center;font-size:.93rem}
+.rows .r>:first-child{color:var(--soft)}
+.rows .head{padding:10px 22px;border-top:0;color:var(--soft);font-size:.8rem;font-weight:600}
+.rows .head>:first-child{color:var(--soft)}
+.rows .r>b{color:var(--accent);font-weight:650}
+.rows .empty{padding:16px 22px;color:var(--soft)}
+@media(max-width:900px){.rows .r{grid-template-columns:96px 1fr 80px;font-size:.88rem}.rows .r .opt{display:none}}
+.frame{position:relative;width:100%;height:560px;background:#0d1622}
+.frame iframe{width:100%;height:100%;border:0;display:block}
+.frame .fb{padding:16px 22px}
+@media(max-width:640px){.frame{height:440px}}
+.thin{font-weight:500;color:var(--soft);font-size:.86rem}
+footer{border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:20px 0 38px;font-size:.8rem;color:var(--soft)}
+@media(max-width:900px){h1{font-size:1.95rem}#stamp{display:none}}
+@media(max-width:640px){
+ .line{gap:12px}.hero svg.ridge{width:100%}
+ .hero:before{background:linear-gradient(90deg,#102137 42%,#10213999 60%,transparent 80%)}
+ h1{font-size:1.6rem;max-width:70vw}
+ nav{gap:0;justify-content:space-between}nav a{padding:13px 4px;font-size:.85rem}
+ .bar{padding:15px 13px}th:first-child,td:first-child{padding-left:10px;min-width:104px;font-size:.82rem}
+ .pad,.src,.legend,#err{padding-left:13px;padding-right:13px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap line">
+<a class="brand" href="#forecast" aria-label="Tigercast home"><svg width="43" height="35" viewBox="0 0 48 36" fill="none"><path d="M2 30 18 8l7 10 5-6 16 18Z" fill="#58e2cb"/><path d="M24 4c6-5 14-3 17 3-6-2-12-1-17-3Z" fill="#8abffb"/></svg>Tigercast</a>
+<div class="picker"><button id="sites" aria-expanded="false" aria-controls="choices"></button><div id="choices" hidden></div></div>
+<div class="right"><span id="stamp"></span><button id="refresh" title="Refresh data" aria-label="Refresh data"></button><button id="units" title="Switch wind units">mph</button></div>
+</div></header>
+
+<main class="wrap">
+<section class="hero">
+<svg class="ridge" viewBox="0 0 800 200" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><path d="M0 200V130C80 100 140 60 230 70s150 50 240 20 150-70 330-30v140Z" fill="#17405a"/><path d="M0 200V160C120 130 200 110 300 120s180 30 280 0 150-30 220-10v90Z" fill="#0f2b43"/></svg>
+<div class="title"><div class="kicker">PARAGLIDING FORECAST</div><h1 id="h1">Tiger Mountain</h1><div id="meta"></div></div>
+</section>
+<nav aria-label="Views"></nav>
+
+<div id="alert" class="alert" hidden></div>
+
+<section class="tab panel" id="t-forecast">
+<div class="bar"><h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v16H3zm0 5h18M8 3v4m8-4v4"/></svg>7-day forecast</h2><span class="muted" id="ctl"></span></div>
+<div id="err"></div>
+<div class="scroll"><table id="tbl"><tbody><tr><td>Loading…</td></tr></tbody></table></div>
+<div class="legend"><span>Arrows point downwind · Letters show where wind comes from · Winds in <span class="u">mph</span> · Heights MSL</span>
+<span><i style="background:var(--accent)"></i>Up to 7</span><span><i style="background:var(--warm)"></i>7–12 (club max 12)</span><span><i style="background:var(--bad)"></i>Over 12</span></div>
+<div class="src">Thermals are best 1–4 pm; glass-offs run from about 5 pm to sunset (none in winter). Ratings use model wind at the selected launch against the NW Paragliding Club limits (ideal 7, max 12 mph). A rough guide only. Always check live conditions.</div>
+</section>
+
+<section class="tab panel" id="t-hourly" hidden>
+<div class="bar"><h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0"/></svg>Hourly forecast</h2><span class="muted">8 am – 7 pm Pacific</span></div>
+<div class="days" id="hourDays"></div>
+<div class="scroll"><table class="hourly" id="hourTbl"><tbody><tr><td>Loading…</td></tr></tbody></table></div>
+<div class="legend" id="hourLegend"></div>
+<div class="src">Launch forecast at the selected point. Winds aloft are pressure-level values (925 hPa ≈ 2,500 ft, 850 hPa ≈ 5,000 ft). Gusts are at 10 m above ground.</div>
+</section>
+
+<section class="tab panel" id="t-models" hidden>
+<div class="bar"><h2>Model comparison</h2><span class="muted" id="modelHead"></span></div>
+<div class="sw" id="modelSw"></div>
+<div class="sw"><label class="muted">Wind altitude <select id="altitude" class="pill"></select></label></div>
+<div class="days" id="modelDays"></div>
+<div class="scroll"><table id="modelTbl" style="min-width:0"><tbody><tr><td>Loading models…</td></tr></tbody></table></div>
+<div class="src" id="modelNote"></div>
+</section>
+
+<section class="tab panel" id="t-lift" hidden>
+<div class="bar"><h2>Lapse rate and usable lift</h2><span class="muted">midday, 11 am – 4 pm</span></div>
+<div class="days" id="liftDays"></div>
+<div class="scroll"><table id="liftTbl"><tbody><tr><td>Loading…</td></tr></tbody></table></div>
+<div class="src" id="liftNote"></div>
+</section>
+
+<section class="tab panel" id="t-flights" hidden>
+<div class="bar"><h2>Recent flights</h2><span class="muted" id="flightsSrc">Loading…</span></div>
+<div class="rows" id="flightsRows"><div class="empty">Loading…</div></div>
+<div class="legend"><span>Entries come from <b>flights.json</b> at the top of this site. Edit that file to add or remove a flight; no rebuild needed.</span></div>
+<div class="src" id="flightsNote"></div>
+</section>
+
+<section class="tab panel" id="t-discussion" hidden>
+<div class="bar"><h2>Forecast discussion</h2><span class="muted" id="afdhead">NWS Seattle</span></div>
+<div class="pad"><pre id="afd">Loading…</pre></div>
+</section>
+
+<section class="tab panel" id="t-live" hidden>
+<div class="bar"><h2>Live conditions</h2><span class="muted">North Launch · South Launch · Tiger LZ</span></div>
+<div class="frame"><iframe id="wxframe" src="https://wx.nwparagliding.com/" title="Tiger live weather stations" loading="lazy" referrerpolicy="no-referrer"></iframe></div>
+<div class="legend"><span>If the frame stays blank the club site blocks embedding. <a href="https://wx.nwparagliding.com/" target="_blank" rel="noopener">Open it in a new tab</a>.</span></div>
+
+<div class="bar"><h2>Models, soundings and forecast links</h2></div>
+<div class="pad"><ul>
+<li><a href="https://wx.nwparagliding.com/" target="_blank" rel="noopener">Tiger live stations (North Launch, South Launch, LZ)</a></li>
+<li><a href="https://forecast.nwparagliding.com/TigerLZ" target="_blank" rel="noopener">NWPG windgram (Tiger LZ)</a></li>
+<li><a href="http://wxtofly.net/v2" target="_blank" rel="noopener">wxtofly windgrams</a></li>
+<li><a href="https://a.atmos.washington.edu/mm5rt/rt/showsounding_d4.cgi?initmodel=GFS&yyyymmddhh=current_gfs&reqhr=12&loc=ps07&locname=Lake%20Sammamish,WA&latlon=47.55N,122.04W" target="_blank" rel="noopener">UW MM5 sounding, Lake Sammamish</a></li>
+<li><a href="https://www.windy.com/47.498/-122.021?950h,47.498,-122.021,12" target="_blank" rel="noopener">Windy, 950 hPa wind layer</a></li>
+</ul></div>
+</section>
+
+<section class="tab panel" id="t-rules" hidden>
+<div class="bar"><h2>Site rules · NW Paragliding Club</h2></div>
+<div class="pad"><ul>
+<li>Max 12 mph for paragliders and mini wings (10 for speed wings, 15 for hang gliders). Ideal about 7.</li>
+<li><b>Do not fly in east winds.</b> Launches and LZ are in the lee, with severe turbulence.</li>
+<li>Trees east of South Launch can mask an east wind. Watch the treetops north and east of the site.</li>
+<li>West winds can flip the LZ wind between north and south (Squak Mtn rotor).</li>
+<li>The valley between Squak and Tiger acts as a venturi, so wind can be stronger below launch.</li>
+<li>The LZ can be very active in summer. Fly actively until landed.</li>
+<li>USHPA membership required. Hike up or use community shuttles. Club radio 158.400.</li>
+</ul></div>
+<div class="src">Source: <a href="https://www.nwparagliding.com/tiger-mountain" target="_blank" rel="noopener">nwparagliding.com/tiger-mountain</a>. Check there for current rules.</div>
+</section>
+
+<footer><span>Pacific time · Elevations in ft MSL · Temperatures in °F</span><span>For planning only. Check conditions at launch.</span><a target="_blank" rel="noopener" href="https://open-meteo.com/">Weather data by Open-Meteo</a></footer>
+</main>
+
+<script>
+const SITE = {
+  name:"Tiger Mountain", tz:"America/Los_Angeles", nwsOffice:"SEW",
+  launches:[
+    { name:"North Launch", lat:47.4994, lon:-122.0083, elevFt:1830, ideal:[315,360], ok:[270,22], idealTxt:"N–NW", okTxt:"W–NNE", idealMph:7, maxMph:12 },
+    { name:"South Launch", lat:47.4967, lon:-122.0106, elevFt:1680, ideal:[157,225], ok:[157,270], idealTxt:"SSE–SW", okTxt:"SSE–W", idealMph:7, maxMph:12 }
+  ],
+  eastHazard:[45,135], thermal:[13,16], glassStart:17, gustMargin:5,
+  hourlyFrom:8, hourlyTo:19,
+  lapse:[3.5,7.5],      // °F per 1,000 ft, low to high end of the range pilots expect
+  dryLapse:5.4          // °F per 1,000 ft dry adiabatic, the CI / no-cloud ceiling
+};
+const $=s=>document.querySelector(s);
+const TABS=[["forecast","Forecast"],["hourly","Hourly"],["models","Models"],["lift","Lift"],["flights","Flights"],["discussion","Discussion"],["live","Live & links"],["rules","Site rules"]];
+const IC={down:'m6 9 6 6 6-6',pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',refresh:'M21 10A9 9 0 0 0 5 6L3 9m0-6v6h6M3 14a9 9 0 0 0 16 4l2-3m0 6v-6h-6'};
+const icon=(k,n=16)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[k]}"/></svg>`;
+const L16=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+const bearing=d=>L16[Math.round(d/22.5)%16];
+const inRange=(d,[a,b])=>a<=b?(d>=a&&d<=b):(d>=a||d<=b);
+const WMO={0:"Clear",1:"Mostly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Fog",51:"Drizzle",53:"Drizzle",55:"Drizzle",56:"Freezing drizzle",57:"Freezing drizzle",61:"Rain",63:"Rain",65:"Heavy rain",66:"Freezing rain",67:"Freezing rain",71:"Snow",73:"Snow",75:"Heavy snow",77:"Snow grains",80:"Showers",81:"Showers",82:"Heavy showers",85:"Snow showers",86:"Snow showers",95:"Thunderstorm",96:"Thunderstorm",99:"Thunderstorm"};
+let unit=localStorage.getItem("windUnit")==="kt"?"kt":"mph", li=0, data=null, hourDay=0, modelView="Median", model=null;
+const spd=v=>Math.round(unit==="kt"?v*0.868976:v);
+
+function agg(s,d,idx){
+  if(!idx.length) return null;
+  let x=0,y=0,sum=0;
+  idx.forEach(i=>{const r=d[i]*Math.PI/180;x+=Math.sin(r);y+=Math.cos(r);sum+=s[i];});
+  return {spd:sum/idx.length,dir:(Math.atan2(x,y)*180/Math.PI+360)%360};
+}
+const arrow=d=>`<svg width="17" height="17" viewBox="0 0 20 20" style="transform:rotate(${Math.round(d+180)}deg)"><path d="M10 1 18 18 10 14 2 18Z" fill="currentColor"/></svg>`;
+function windCell(w,gust){
+  if(!w) return "<td>—</td>";
+  if(w.spd<.5) return "<td><small>Calm</small></td>";
+  const L=SITE.launches[li], sev=w.spd>L.maxMph?"strong":w.spd>L.idealMph?"med":"";
+  return `<td><span class="wind ${sev}" title="${spd(w.spd)} ${unit} from ${bearing(w.dir)} ${Math.round(w.dir)}°">${arrow(w.dir)}<b>${spd(w.spd)}</b><small>${bearing(w.dir)}</small>${gust!=null?`<span class="gust">gusts ${spd(gust)}</span>`:""}</span></td>`;
+}
+function rate(w,rain,L,gust){
+  if(!w) return ["na","–"];
+  if(inRange(w.dir,SITE.eastHazard)&&w.spd>=2) return ["no","East · no fly"];
+  if(rain>=2) return ["no","Wet"];
+  if(w.spd>L.maxMph||gust>L.maxMph+SITE.gustMargin) return ["no","Too strong"];
+  if(w.spd<3) return ["mar","Light"];
+  if(!inRange(w.dir,L.ok)) return ["no","Wrong dir"];
+  if(inRange(w.dir,L.ideal)&&w.spd<=9&&gust<=L.maxMph) return ["go","Good"];
+  return ["mar","Marginal"];
+}
+
+async function fetchData(L){
+  const P=[1000,975,950,925,900,875,850,825,800,775,750,700,650,600,550,500];
+  const h=["wind_speed_10m","wind_direction_10m","wind_gusts_10m","wind_speed_925hPa","wind_direction_925hPa","wind_speed_850hPa","wind_direction_850hPa","precipitation","temperature_2m","weather_code","precipitation_probability",...P.map(p=>`temperature_${p}hPa`),...P.map(p=>`geopotential_height_${p}hPa`)].join(",");
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${L.lat}&longitude=${L.lon}&hourly=${h}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunset&wind_speed_unit=mph&temperature_unit=fahrenheit&timezone=${encodeURIComponent(SITE.tz)}&forecast_days=7`;
+  const r=await fetch(url); if(!r.ok) throw new Error("Weather request failed ("+r.status+")");
+  return r.json();
+}
+
+function renderTable(){
+  if(!data) return;
+  const L=SITE.launches[li], H=data.hourly, D=data.daily;
+  const R={hl:[],rain:[],th:[],gl:[],sTH:[],sGL:[],m25:[],m50:[]}, head=[], east=new Set();
+  D.time.forEach((day,di)=>{
+    const idx=(a,b)=>H.time.map((t,i)=>[+t.slice(11,13),t,i]).filter(([hr,t])=>t.startsWith(day)&&hr>=a&&hr<b).map(x=>x[2]);
+    const ss=D.sunset[di], sunH=+ss.slice(11,13)+(+ss.slice(14,16)>=30?1:0);
+    const wd=new Date(day+"T12:00");
+    head.push(`<th><strong>${wd.toLocaleDateString("en-US",{weekday:"short"})}</strong><small>${wd.toLocaleDateString("en-US",{month:"short",day:"numeric"})} · ${WMO[D.weather_code[di]]||""}</small></th>`);
+    R.hl.push(`<td><span class="temp">${Math.round(D.temperature_2m_max[di])}°<span class="lo">${Math.round(D.temperature_2m_min[di])}°</span></span></td>`);
+    R.rain.push(`<td><span class="rain">${D.precipitation_probability_max[di]??"–"}%</span></td>`);
+    [[idx(...SITE.thermal),"th","sTH"],[idx(SITE.glassStart,sunH),"gl","sGL"]].forEach(([ix,k,sk])=>{
+      const w=agg(H.wind_speed_10m,H.wind_direction_10m,ix);
+      const g=ix.length?Math.max(...ix.map(i=>H.wind_gusts_10m[i])):null;
+      const rain=ix.reduce((s,i)=>s+(H.precipitation[i]||0),0);
+      const [c,t]=rate(w,rain,L,g||0);
+      if(t.startsWith("East")) east.add(wd.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}));
+      R[k].push(`<td><span class="chip ${c}">${t}</span></td>`);
+      R[sk].push(windCell(w,g));
+    });
+    const mid=idx(11,15);
+    R.m25.push(windCell(agg(H.wind_speed_925hPa,H.wind_direction_925hPa,mid)));
+    R.m50.push(windCell(agg(H.wind_speed_850hPa,H.wind_direction_850hPa,mid)));
+  });
+  const row=(n,a)=>`<tr><td>${n}</td>${a.join("")}</tr>`;
+  $("#tbl").innerHTML=`<tbody><tr><th>Conditions</th>${head.join("")}</tr>
+  ${row("Issaquah<br>High / Low",R.hl)}${row("Rain chance",R.rain)}
+  ${row("Thermal window<br>1–4 pm",R.th)}${row("Glass-off<br>5 pm–sunset",R.gl)}
+  ${row("Surface · 1–4 pm",R.sTH)}${row("Surface · evening",R.sGL)}
+  ${row("2,500 ft · 11–3",R.m25)}${row("5,000 ft · 11–3",R.m50)}</tbody>`;
+  document.querySelectorAll(".u").forEach(e=>e.textContent=unit);
+  const a=$("#alert");
+  if(east.size){a.hidden=false;a.innerHTML=`<b>East wind forecast: ${[...east].join(", ")}.</b> Do not fly Tiger in east winds. Launches and LZ are in the lee with severe turbulence, and trees east of South Launch can mask an east wind. Check treetops and the live stations.`;}
+  else a.hidden=true;
+}
+
+const MODEL_LEVELS=[1000,975,950,925,900,875,850,825,800,775,750,700,650,600,550,500];
+async function fetchModel(L,name){
+  const h=["wind_speed_10m","wind_direction_10m","wind_gusts_10m","temperature_2m",
+    ...MODEL_LEVELS.flatMap(p=>["wind_speed","wind_direction","temperature","geopotential_height"].map(k=>`${k}_${p}hPa`))].join(",");
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${L.lat}&longitude=${L.lon}&hourly=${h}&models=${name}&wind_speed_unit=mph&temperature_unit=fahrenheit&timezone=${encodeURIComponent(SITE.tz)}&forecast_days=15`;
+  const r=await fetch(url);
+  if(!r.ok) throw new Error(`${name} failed (${r.status})`);
+  return r.json();
+}
+function hourRow(v){return [8,9,10,11,12,13,14,15,16,17,18,19].includes(+v.slice(11,13))&&+v.slice(11,13)>=SITE.hourlyFrom&&+v.slice(11,13)<=SITE.hourlyTo;}
+
+function renderHourly(){
+  if(!data) return;
+  const L=SITE.launches[li], H=data.hourly, day=data.daily.time[hourDay]||data.daily.time[0];
+  const wd=new Date(day+"T12:00");
+  $("#hourDays").innerHTML=data.daily.time.map((d,i)=>{
+    const x=new Date(d+"T12:00");
+    return `<button data-day="${i}" class="${i===hourDay?"active":""}">${x.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})} · ${WMO[data.daily.weather_code[i]]||""}</button>`;
+  }).join("");
+  const ix=H.time.map((t,i)=>[t,i]).filter(([t])=>t.startsWith(day)&&hourRow(t)).map(x=>x[1]);
+  if(!ix.length){$("#hourTbl").innerHTML="<tbody><tr><td>No hourly data for this day yet.</td></tr></tbody>";return;}
+  const head=ix.map(i=>{const h=+H.time[i].slice(11,13);
+    return `<th class="${h===new Date().toLocaleString("en-US",{timeZone:SITE.tz,hour:"numeric",hour12:false})&&i===ix.find(j=>+H.time[j].slice(11,13)===h)?"cur":""}"><strong>${(h%12||12)} ${h<12?"am":"pm"}</strong></th>`;});
+  const cells=(key,cast)=>ix.map(i=>cast(key==="dir"?H.wind_direction_10m[i]:H[key][i],i)).join("");
+  const g=ix.map(i=>H.wind_gusts_10m[i]);
+  const rain=ix.map(i=>H.precipitation_probability?H.precipitation_probability[i]:null);
+  const row=(n,c)=>`<tr><td>${n}</td>${c}</tr>`;
+  const w=(s2,d2,gust)=>s2==null||d2==null?"<td>—</td>":`<td>${windCell({spd:s2,dir:d2},gust).replace(/^<td>|<\/td>$/g,"")}</td>`;
+  $("#hourTbl").innerHTML=`<tbody><tr><th>Time · PT</th>${head.join("")}</tr>
+  ${row("Conditions",ix.map(i=>`<td class="thin">${WMO[H.weather_code?H.weather_code[i]:0]||""}</td>`).join(""))}
+  ${row("Launch · °F",ix.map(i=>`<td class="temp">${Math.round(H.temperature_2m[i])}°</td>`).join(""))}
+  ${row("Rain chance",rain[0]==null?ix.map(()=>"<td>—</td>").join(""):rain.map(v=>`<td><span class="rain">${v}%</span></td>`).join(""))}
+  ${row("Gusts",ix.map(i=>`<td class="thin">${spd(H.wind_gusts_10m[i])}</td>`).join(""))}
+  ${row("Surface",ix.map(i=>w(H.wind_speed_10m[i],H.wind_direction_10m[i],null)).join(""))}
+  ${row("2,500 ft",ix.map(i=>w(H.wind_speed_925hPa[i],H.wind_direction_925hPa[i],null)).join(""))}
+  ${row("5,000 ft",ix.map(i=>w(H.wind_speed_850hPa[i],H.wind_direction_850hPa[i],null)).join(""))}</tbody>`;
+  $("#hourLegend").innerHTML=`<span>${wd.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})} · ${L.name} · arrows point downwind, letters show wind origin · winds in <span class="u">${unit}</span></span>`;
+  document.querySelectorAll(".u").forEach(e=>e.textContent=unit);
+}
+
+function median(vals){const a=vals.filter(v=>v!=null&&isFinite(v)).sort((x,y)=>x-y);
+  if(!a.length) return null; const m=Math.floor(a.length/2);
+  return a.length%2?a[m]:(a[m-1]+a[m])/2;}
+const MODELS=["ncep_rrfs_conus","ncep_hrrr_conus","ecmwf_ifs025","ncep_gfs_global"];
+const MNAME={ncep_rrfs_conus:"RRFS",ncep_hrrr_conus:"HRRR",ecmwf_ifs025:"ECMWF",ncep_gfs_global:"GFS"};
+const ALTS=[["sfc","Surface"],[3000,"3,000 ft"],[4000,"4,000 ft"],[5000,"5,000 ft"],[6500,"6,500 ft"],[9000,"9,000 ft"]];
+const TIMES=[["09","9 am"],["12","Noon"],["15","3 pm"]];
+let modelDay=null, altitude=3000, modelRun=0;
+
+// Wind at a set height, interpolated as vectors between model levels. Never extrapolates.
+function windAt(column,ft){
+  for(let k=0;k<column.length-1;k++){
+    const [z0,s0,d0]=column[k],[z1,s1,d1]=column[k+1];
+    if(ft<z0||ft>z1) continue;
+    const f=z1===z0?0:(ft-z0)/(z1-z0), r=Math.PI/180;
+    const x=(1-f)*s0*Math.sin(d0*r)+f*s1*Math.sin(d1*r);
+    const y=(1-f)*s0*Math.cos(d0*r)+f*s1*Math.cos(d1*r);
+    return {s:Math.hypot(x,y),d:(Math.atan2(x,y)/r+360)%360};
+  }
+  return null;
+}
+function point(name,t){
+  const j=model[name]; if(!j) return null;
+  const H=j.hourly, i=H.time.indexOf(t); if(i<0) return null;
+  const v=k=>H[k]?.[i]??null;
+  const L=SITE.launches[li];
+  const toFt=j.hourly_units?.geopotential_height_850hPa==="ft"?1:3.28084;
+  const ground=(j.elevation??L.elevFt/3.28084)*3.28084+33;
+  const levels=MODEL_LEVELS.map(p=>{const g=v(`geopotential_height_${p}hPa`);
+    return {z:g==null?null:g*toFt,s:v(`wind_speed_${p}hPa`),d:v(`wind_direction_${p}hPa`),t:v(`temperature_${p}hPa`)};});
+  const sfc=v("wind_speed_10m")!=null&&v("wind_direction_10m")!=null?{s:v("wind_speed_10m"),d:v("wind_direction_10m")}:null;
+  let wind=sfc;
+  if(altitude!=="sfc"){
+    const column=levels.filter(x=>x.z!=null&&x.s!=null&&x.d!=null&&x.z>ground).map(x=>[x.z,x.s,x.d]);
+    if(sfc) column.push([ground,sfc.s,sfc.d]);
+    wind=windAt(column.sort((a,b)=>a[0]-b[0]),altitude);
+  }
+  const temp=v("temperature_2m");
+  let top=null;
+  if(temp!=null){
+    const column=levels.map(x=>[x.z,x.t]);
+    const found=parcelTop(temp,L.elevFt,column).ft;
+    if(found!=null) top=found;
+  }
+  return {speed:wind?.s??null,dir:wind?.d??null,gust:v("wind_gusts_10m"),temp,top};
+}
+function blend(points){
+  const p=points.filter(Boolean); if(!p.length) return null;
+  let x=0,y=0,n=0;
+  p.forEach(q=>{if(q.dir!=null){x+=Math.sin(q.dir*Math.PI/180);y+=Math.cos(q.dir*Math.PI/180);n++;}});
+  const dir=n&&Math.hypot(x,y)/n>.1?(Math.atan2(x,y)*180/Math.PI+360)%360:null;
+  const out={dir};
+  ["speed","gust","temp","top"].forEach(k=>out[k]=median(p.map(q=>q[k])));
+  out.n=p.filter(q=>q.speed!=null).length;
+  return out;
+}
+function dayList(){
+  const set=new Set();
+  Object.values(model||{}).forEach(j=>j.hourly.time.forEach((t,i)=>{
+    if(j.hourly.wind_speed_10m?.[i]!=null) set.add(t.slice(0,10));}));
+  return [...set].sort();
+}
+function renderModels(){
+  if(!model) return;
+  const L=SITE.launches[li], days=dayList();
+  $("#modelSw").innerHTML=["Median",...MODELS,"All"].map(n=>`<button data-model="${n}" aria-pressed="${n===modelView}">${n==="All"?"All models":MNAME[n]||n}</button>`).join("");
+  if(!days.length){$("#modelDays").innerHTML="";$("#modelTbl").innerHTML="<tbody><tr><td>No model data returned. Try Refresh.</td></tr></tbody>";$("#modelNote").textContent="";return;}
+  if(!days.includes(modelDay)) modelDay=days[0];
+  const label=d=>new Date(d+"T12:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+  $("#modelDays").innerHTML=days.map(d=>`<button data-mday="${d}" class="${d===modelDay?"active":""}">${label(d)}</button>`).join("");
+  const views=modelView==="All"?["Median",...MODELS]:[modelView];
+  const altName=ALTS.find(a=>a[0]===altitude)[1];
+  const td=(v,f)=>v==null?"<td>—</td>":`<td>${f(v)}</td>`;
+  let body=`<tbody><tr><th>${label(modelDay)}</th>${TIMES.map(([,n])=>`<th><strong>${n}</strong></th>`).join("")}</tr>`;
+  views.forEach(view=>{
+    const pts=TIMES.map(([h])=>{const t=`${modelDay}T${h}:00`;
+      return view==="Median"?blend(MODELS.map(m=>point(m,t))):point(view,t);});
+    const row=(n,f)=>`<tr><td>${n}</td>${pts.map(f).join("")}</tr>`;
+    body+=`<tr><td colspan="4" style="color:var(--accent);font-weight:700">${MNAME[view]||view}</td></tr>`
+      +row(`Wind · ${altName}`,p=>!p||p.speed==null?"<td>—</td>":p.dir==null?`<td><b>${spd(p.speed)}</b> VRB</td>`:windCell({spd:p.speed,dir:p.dir},null))
+      +row("Direction",p=>td(p?.dir,v=>`${bearing(v)} ${Math.round(v)%360}°`))
+      +row("Gusts · surface",p=>td(p?.gust,spd))
+      +row("Launch temp",p=>td(p?.temp,v=>Math.round(v)+"°"))
+      +row("Dry thermal top",p=>td(p?.top,v=>(Math.round(v/100)*100).toLocaleString("en-US")+" ft"));
+    if(view==="Median") body+=row("Models used",p=>`<td class="thin">${p?p.n:0}</td>`);
+  });
+  $("#modelTbl").innerHTML=body+"</tbody>";
+  $("#modelHead").textContent=`${L.name} · ${altName} · ${unit}`;
+  const missing=MODELS.filter(m=>!model[m]).map(m=>MNAME[m]);
+  $("#modelNote").textContent=(missing.length?`Did not load: ${missing.join(", ")}. `:"")
+    +"A dash means the model has no value for that time or height. Short-range models cover fewer days. Gusts, temperature and thermal top use the launch point at any altitude setting.";
+}
+
+async function loadModels(){
+  const run=++modelRun;
+  model=null;
+  $("#modelTbl").innerHTML="<tbody><tr><td>Loading models…</td></tr></tbody>";
+  const got={};
+  await Promise.all(MODELS.map(async m=>{try{got[m]=await fetchModel(SITE.launches[li],m);}catch(e){console.warn(m,e.message);}}));
+  if(run!==modelRun) return;
+  model=got;
+  renderModels();
+}
+
+// Lift a dry parcel from launch and find where it stops being warmer than the model's air.
+// column: [[heightFt, tempF], ...]. Returns {ft, temp, slope}; ft is null if the column never crosses.
+function parcelTop(sfcT,startFt,column){
+  const col=column.filter(([z,t])=>z!=null&&t!=null&&z>startFt).sort((a,b)=>a[0]-b[0]);
+  let z0=startFt,t0=sfcT,d0=0;
+  for(const [z,t] of col){
+    const d=sfcT-(z-startFt)/1000*SITE.dryLapse-t;
+    if(d<=0){const f=d0/(d0-d)||0;
+      return {ft:Math.round((z0+f*(z-z0))/100)*100,temp:t0+f*(t-t0),slope:(t0-t)/(z-z0)*1000};}
+    z0=z;t0=t;d0=d;
+  }
+  return {ft:null,temp:null,slope:null};
+}
+
+function renderLift(){
+  if(!data) return;
+  const L=SITE.launches[li], H=data.hourly, days=data.daily.time;
+  const lf=$("#liftDays");
+  if(lf.dataset.li!==String(li)){ lf.dataset.li=String(li); lf.dataset.d="0"; }
+  let d=+lf.dataset.d; if(d>=days.length) d=0;
+  lf.innerHTML=days.map((x,i)=>{const w=new Date(x+"T12:00");
+    return `<button data-lday="${i}" class="${i===d?"active":""}">${w.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</button>`;}).join("");
+  const day=days[d];
+  const {hourly:hr}=data;
+  // fetch temps + heights once
+  const P=[1000,975,950,925,900,875,850,825,800,775,750,700,650,600,550,500];
+  const ix=hr.time.map((t,i)=>[t,i]).filter(([t])=>t.startsWith(day)&&+t.slice(11,13)>=11&&+t.slice(11,13)<=16).map(x=>x[1]);
+  if(!ix.length){$("#liftTbl").innerHTML="<tbody><tr><td>No data for this day.</td></tr></tbody>";return;}
+  const toFt=(data.hourly_units?.geopotential_height_850hPa==="ft")?1:3.28084;
+  const rows=ix.map(i=>{
+    const column=P.map(p=>{const g=q(`geopotential_height_${p}hPa`,i);return [g==null?null:g*toFt,q(`temperature_${p}hPa`,i)];});
+    const sfc=hr.temperature_2m[i];
+    const {ft,temp,slope}=parcelTop(sfc,L.elevFt,column);
+    const up=column.filter(([z,t])=>z!=null&&t!=null&&z>=L.elevFt+1000).sort((a,b)=>a[0]-b[0])[0];
+    const low=up?(sfc-up[1])/(up[0]-L.elevFt)*1000:null;
+    return {h:+hr.time[i].slice(11,13),ft,slope,temp,low,sfc};
+  });
+  const head=rows.map(r=>`<th><strong>${(r.h%12||12)} ${r.h<12?"am":"pm"}</strong></th>`).join("");
+  const row=(n,c)=>`<tr><td>${n}</td>${c}</tr>`;
+  const ftxt=v=>v==null?"—":`${v.toLocaleString("en-US")} ft`;
+  $("#liftTbl").innerHTML=`<tbody><tr><th>Time · PT</th>${head}</tr>
+  ${row("Launch temp (°F)",rows.map(r=>`<td class="temp">${Math.round(r.sfc)}°</td>`).join(""))}
+  ${row("Lapse rate, launch–1,000 ft+<br><span class=\"thin\">°F per 1,000 ft</span>",rows.map(r=>{
+     const v=r.low; const cls=v==null?"":v>=7.5?"strong":v>=SITE.lapse[0]?"med":"";
+     return `<td class="wind ${cls}"><b>${v==null?"—":v.toFixed(1)}</b></td>`;}).join(""))}
+  ${row("Dry thermal top<br><span class=\"thin\">ft MSL, ignores clouds</span>",rows.map(r=>`<td><b>${ftxt(r.ft)}</b></td>`).join(""))}
+  ${row("Temp at the top (°F)",rows.map(r=>`<td class="thin">${r.temp==null?"—":Math.round(r.temp)+"°"}</td>`).join(""))}
+  ${row("Lapse at the top<br><span class=\"thin\">°F per 1,000 ft</span>",rows.map(r=>`<td class="thin">${r.slope==null?"—":r.slope.toFixed(1)}</td>`).join(""))}</tbody>`;
+  $("#liftNote").innerHTML=`${new Date(day+"T12:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})} · ${L.name} (${L.elevFt.toLocaleString()} ft) · midday hours 11–4. Heights are the model\u2019s own. The top is where a parcel lifted from launch temperature at ${SITE.dryLapse} °F per 1,000 ft stops being warmer than the air around it. Usable lift is usually lower, and this is not a measurement.`;
+  document.querySelectorAll(".u").forEach(e=>e.textContent=unit);
+}
+function q(k,i){const a=data.hourly[k];return a?a[i]:null;}
+
+const FLIGHT_FIELDS=[["date","Date"],["pilot","Pilot"],["duration","Duration",1],["km","Distance",1],["takeoff","Takeoff",1]];
+async function loadFlights(){
+  const box=$("#flightsRows"), note=$("#flightsNote");
+  let rows=null;
+  try{
+    const r=await fetch("flights.json",{cache:"no-store"});
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    rows=await r.json();
+    if(!Array.isArray(rows)) throw new Error("flights.json is not a list");
+  }catch(e){
+    $("#flightsSrc").textContent="flights.json not found";
+    box.innerHTML=`<div class="empty">No flights file yet. Add <b>flights.json</b> next to <b>index.html</b> — the section below shows the exact shape. Until then this tab stays empty.</div>`;
+    note.innerHTML=`Place this file next to index.html:<pre style="white-space:pre-wrap;font:.82rem/1.5 ui-monospace,Menlo,monospace;color:#d3deec">[
+  {"date":"2026-12-19","pilot":"A. Pilot","duration":"1:45","km":22.4,"takeoff":"North"},
+  {"date":"2026-12-14","pilot":"B. Pilot","duration":"0:50","km":8.1,"takeoff":"South"}
+]</pre>Any field you leave out shows as a dash. Dates sort newest first. When the XContest import is ready, the same file is written by the job and this tab does not change.`;
+    return;
+  }
+  rows=rows.filter(r=>r&&(r.date||r.pilot||r.km)).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+  $("#flightsSrc").textContent=`${rows.length} flights · ${rows[0]?.date||""} and earlier`;
+  if(!rows.length){box.innerHTML='<div class="empty">The file is there but has no entries.</div>';note.innerHTML="";return;}
+  const cell=(k,r)=>r[k]==null||r[k]===""?"—":String(r[k]);
+  box.innerHTML=`<div class="r head">${FLIGHT_FIELDS.map(([,n,opt])=>`<span class="${opt?"opt":""}">${n}</span>`).join("")}</div>`+
+    rows.map(r=>`<div class="r"><span>${cell("date",r)}</span><b>${cell("pilot",r)}</b><span class="opt">${cell("duration",r)}</span><span class="opt">${cell("km",r)}</span><span class="opt">${cell("takeoff",r)}</span></div>`).join("");
+  note.textContent=`${rows.length} flights. Read from flights.json on this site.`;
+}
+
+function renderMeta(){
+  const L=SITE.launches[li];
+  $("#h1").textContent=SITE.name;
+  $("#meta").innerHTML=`<span>${L.name} · ${L.elevFt.toLocaleString()} ft MSL</span><span>Ideal wind ${L.idealTxt} · OK ${L.okTxt}</span><span>Max ${spd(L.maxMph)} ${unit}</span>`;
+  $("#sites").innerHTML=icon("pin")+L.name+icon("down",15);
+  $("#choices").innerHTML=SITE.launches.map((l,i)=>`<a href="#" data-i="${i}" class="${i===li?"active":""}">${l.name}<small>${l.elevFt.toLocaleString()} ft · ideal ${l.idealTxt}</small></a>`).join("");
+  $("#units").textContent=unit;
+  $("#refresh").innerHTML=icon("refresh",16);
+}
+
+async function load(){
+  $("#err").textContent=""; $("#refresh").classList.add("busy");
+  try{
+    data=await fetchData(SITE.launches[li]); renderTable(); renderHourly(); renderLift();
+    $("#stamp").textContent="Updated "+new Date().toLocaleTimeString("en-US",{timeZone:SITE.tz,hour:"numeric",minute:"2-digit"});
+  }catch(e){$("#err").textContent=e.message+". If this page is served over http, use https."; }
+}
+
+async function loadAFD(){
+  try{
+    const base="https://api.weather.gov";
+    const list=await (await fetch(`${base}/products/types/AFD/locations/${SITE.nwsOffice}`)).json();
+    const p=await (await fetch(list["@graph"][0]["@id"])).json();
+    const t=new Date(p.issuanceTime).toLocaleString("en-US",{timeZone:SITE.tz,dateStyle:"medium",timeStyle:"short"});
+    $("#afdhead").innerHTML=`NWS Seattle · ${t} PT · <a href="https://forecast.weather.gov/product.php?site=${SITE.nwsOffice}&issuedby=${SITE.nwsOffice}&product=AFD" target="_blank" rel="noopener" style="color:var(--accent)">source</a>`;
+    $("#afd").textContent=p.productText.replace(/\n(?!\n|\.|&&|\*)/g," ").replace(/ {2,}/g," ").trim();
+  }catch(e){$("#afd").textContent="Could not load the forecast discussion. Use the NWS Seattle page instead.";}
+}
+
+function showTab(){
+  let t=location.hash.slice(1); if(!TABS.some(x=>x[0]===t)) t="forecast";
+  TABS.forEach(([id])=>{$("#t-"+id).hidden=id!==t;});
+  $("nav").innerHTML=TABS.map(([id,n])=>`<a href="#${id}" ${id===t?'class="active" aria-current="page"':""}>${n}</a>`).join("");
+}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button,a[data-i]");
+  const open=b?.id==="sites"&&$("#choices").hidden;
+  $("#choices").hidden=!open; $("#sites").setAttribute("aria-expanded",String(open));
+  if(!b) return;
+  if(b.dataset.i!==undefined){e.preventDefault();li=+b.dataset.i;renderMeta();load();loadModels();$("#choices").hidden=true;}
+  if(b.id==="units"){unit=unit==="mph"?"kt":"mph";localStorage.setItem("windUnit",unit);renderMeta();renderTable();renderHourly();renderModels();renderLift();}
+  if(b.id==="refresh"){load();loadAFD();loadModels();loadFlights();}
+  if(b.dataset.day!==undefined){hourDay=+b.dataset.day;renderHourly();}
+  if(b.dataset.lday!==undefined){$("#liftDays").dataset.d=b.dataset.lday;
+    document.querySelectorAll("#liftDays button").forEach(x=>x.classList.toggle("active",x.dataset.lday===b.dataset.lday));renderLift();}
+  if(b.dataset.model!==undefined){modelView=b.dataset.model;renderModels();}
+  if(b.dataset.mday!==undefined){modelDay=b.dataset.mday;renderModels();}
+});
+addEventListener("hashchange",showTab);
+$("#altitude").innerHTML=ALTS.map(([v,n])=>`<option value="${v}" ${v===altitude?"selected":""}>${n}${v==="sfc"?"":" MSL"}</option>`).join("");
+$("#altitude").onchange=e=>{altitude=e.target.value==="sfc"?"sfc":+e.target.value;renderModels();};
+renderMeta(); showTab(); load(); loadAFD(); loadModels(); loadFlights();
+</script>
+</body>
+</html>
